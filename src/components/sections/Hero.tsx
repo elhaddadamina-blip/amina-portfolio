@@ -416,7 +416,7 @@ export function Hero() {
           "
         >
           <a
-            href="#contact"
+            href="/contact"
             className="
               group
               flex

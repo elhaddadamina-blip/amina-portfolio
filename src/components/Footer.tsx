@@ -19,10 +19,10 @@ import { siteConfig } from "@/data";
 
 
 const links = [
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Projects", href: "/projects" },
+  { label: "Experience", href: "/experience" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Footer() {
@@ -56,7 +56,7 @@ export function Footer() {
           {/* IDENTITY */}
           <div>
             <a
-              href="#hero"
+              href="/"
               className="text-lg font-bold tracking-tight text-white transition-colors hover:text-[#e5b3c1]"
             >
               {siteConfig.name}

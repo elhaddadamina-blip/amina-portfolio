@@ -143,7 +143,7 @@ export function About() {
                 className="inline-flex items-center gap-2 rounded-lg bg-[#6b162c] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#521122]"
               />
               <a
-                href="#contact"
+                href="/contact"
                 className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-5 py-2.5 text-[13px] font-semibold text-neutral-700 transition-colors hover:border-[#6b162c]/30 hover:text-[#6b162c]"
               >
                 {t("Get in touch")}

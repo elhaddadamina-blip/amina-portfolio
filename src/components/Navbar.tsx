@@ -4,7 +4,7 @@ import { ResumeLink } from "@/components/ui/ResumeLink";
 
 import { useLanguage } from "@/i18n/Language";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Award,
   BriefcaseBusiness,
@@ -29,28 +29,20 @@ type NavItem = {
 };
 
 const mainLinks: NavItem[] = [
-  { label: "About", href: "#about", icon: UserRound },
-  { label: "Projects", href: "#projects", icon: FolderKanban },
-  { label: "Experience", href: "#experience", icon: BriefcaseBusiness },
-  { label: "Skills", href: "#skills", icon: Wrench },
+  { label: "About", href: "/about", icon: UserRound },
+  { label: "Projects", href: "/projects", icon: FolderKanban },
+  { label: "Experience", href: "/experience", icon: BriefcaseBusiness },
+  { label: "Skills", href: "/skills", icon: Wrench },
 ];
 
 const secondaryLinks: NavItem[] = [
-  { label: "Community", href: "#engagements", icon: HeartHandshake },
-  { label: "Certifications", href: "#certifications", icon: Award },
+  { label: "Community", href: "/engagements", icon: HeartHandshake },
+  { label: "Certifications", href: "/certifications", icon: Award },
 ];
 
-const sectionIds = [
-  "hero",
-  "about",
-  "projects",
-  "experience",
-  "skills",
-  "engagements",
-  "certifications",
-  "cv",
-  "contact",
-];
+function sectionPath(id: string) {
+  return id === "hero" ? "/" : `/${id}`;
+}
 
 // The underline belongs to EACH link, not to the <nav> element.
 function desktopLinkClass(isActive: boolean) {
@@ -95,43 +87,141 @@ function LanguageSwitch() {
 }
 
 export function Navbar() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState("hero");
   const moreRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const navRef = useRef<HTMLElement>(null);
+  const atAnchor = useRef(true);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section[id]"));
+    const sectionForPath = (path: string) => sections.find(s => sectionPath(s.id) === path);
+    const legacySection = (hash: string) => sections.find(s => s.id === hash.slice(1));
+    const currentTarget = () => legacySection(location.hash) ?? sectionForPath(location.pathname);
+    let frame = 0;
+    let settleTimer = 0;
+    let navigating = false;
+
+    const activate = (id: string, clicked = false) => {
+      setActiveId(id);
+      const path = sectionPath(id);
+      if (location.pathname === path && !location.hash) return;
+      const url = path + location.search;
+      if (clicked && location.pathname !== path) {
+        history.pushState(history.state, "", url);
+      } else {
+        history.replaceState(history.state, "", url);
+      }
+    };
+
     const updateActiveSection = () => {
+      frame = 0;
       setScrolled(window.scrollY > 24);
+      if (navigating) return;
 
-      let current = "hero";
-      let closestTop = -Infinity;
+      // Activate the next section as its heading enters the area below the bar.
+      const threshold = nav.getBoundingClientRect().bottom + nav.offsetHeight;
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > threshold) break;
+        current = section;
+      }
+      if (!current) return;
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+        current = sections[sections.length - 1];
+      }
+      const offset = parseFloat(getComputedStyle(current).scrollMarginTop);
+      atAnchor.current = Math.abs(current.getBoundingClientRect().top - offset) < 2;
+      activate(current.id);
+    };
 
-      for (const id of sectionIds) {
-        const section = document.getElementById(id);
-        if (!section) continue;
+    const finishNavigation = () => {
+      navigating = false;
+      window.clearTimeout(settleTimer);
+      if (!frame) frame = requestAnimationFrame(updateActiveSection);
+    };
 
+    const scheduleUpdate = () => {
+      if (navigating) {
+        // Also handles browsers without scrollend and clicks on the current anchor.
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(finishNavigation, 150);
+      }
+      if (!frame) frame = requestAnimationFrame(updateActiveSection);
+    };
+
+    const navigate = (section: HTMLElement, clicked = false) => {
+      navigating = true;
+      activate(section.id, clicked);
+      section.scrollIntoView({ block: "start" });
+      scheduleUpdate();
+    };
+
+    const handleClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.target || link.hasAttribute("download") || link.origin !== location.origin) return;
+      const section = link.hash ? legacySection(link.hash) : sectionForPath(link.pathname);
+      if (!section) return;
+      event.preventDefault();
+      navigate(section, true);
+    };
+
+    const handleLocationChange = () => {
+      if (location.hash === "#main-content") return;
+      const section = currentTarget();
+      if (section) navigate(section);
+    };
+
+    // Restore a direct link after hydration or a change in translated content height.
+    const target = currentTarget();
+    if (target && atAnchor.current) target.scrollIntoView({ behavior: "instant" });
+    updateActiveSection();
+
+    // Keep an aligned anchor in place when fonts load or the viewport changes.
+    // Once the reader scrolls into a section, never snap back to its start.
+    const alignAfterResize = () => {
+      const section = sectionForPath(location.pathname);
+      if (section && atAnchor.current && !navigating) {
         const top = section.getBoundingClientRect().top;
-        if (top <= 150 && top > closestTop) {
-          current = id;
-          closestTop = top;
+        const offset = parseFloat(getComputedStyle(section).scrollMarginTop);
+        if (section.id !== "hero" && Math.abs(top - offset) > 1) {
+          section.scrollIntoView({ behavior: "instant" });
         }
       }
-
-      setActiveId(current);
+      scheduleUpdate();
     };
-
-    updateActiveSection();
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
+    const observer = new ResizeObserver(alignAfterResize);
+    for (const section of sections) observer.observe(section);
+    observer.observe(nav);
+    document.addEventListener("click", handleClick);
+    window.addEventListener("hashchange", handleLocationChange);
+    window.addEventListener("popstate", handleLocationChange);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", alignAfterResize);
+    document.addEventListener("scrollend", finishNavigation);
+    document.documentElement.dataset.scrollReady = "true";
 
     return () => {
-      window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
+      observer.disconnect();
+      document.removeEventListener("click", handleClick);
+      window.removeEventListener("hashchange", handleLocationChange);
+      window.removeEventListener("popstate", handleLocationChange);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", alignAfterResize);
+      document.removeEventListener("scrollend", finishNavigation);
+      delete document.documentElement.dataset.scrollReady;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settleTimer);
     };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     const handleOutsideClick = (event: PointerEvent) => {
@@ -162,12 +252,13 @@ export function Navbar() {
   };
 
   const isMoreActive = secondaryLinks.some(
-    (link) => link.href === `#${activeId}`
+    (link) => link.href === sectionPath(activeId)
   );
 
   return (
   
 <nav
+  ref={navRef}
   aria-label={t("Main navigation")}
   className={`
     fixed left-0 right-0 top-0 z-[999]
@@ -185,7 +276,8 @@ export function Navbar() {
         <div className="flex h-[var(--navbar-height)] items-center justify-between gap-1 sm:gap-4">
           {/* BRAND */}
           <a
-            href="#hero"
+            href="/"
+            aria-current={activeId === "hero" ? "location" : undefined}
             onClick={closeMenus}
             className="text-[13px] min-[360px]:text-[15px] font-extrabold tracking-tight text-neutral-950 transition-colors hover:text-[#6b162c] sm:text-[17px]"
           >
@@ -215,6 +307,7 @@ export function Navbar() {
               <button
                 type="button"
                 aria-haspopup="true"
+                aria-current={isMoreActive && !moreOpen ? "location" : undefined}
                 aria-expanded={moreOpen}
                 aria-controls="navbar-more-menu"
                 onClick={() => setMoreOpen((previous) => !previous)}
@@ -280,7 +373,8 @@ export function Navbar() {
 
   {/* CONTACT */}
   <a
-    href="#contact"
+    href="/contact"
+    aria-current={activeId === "contact" ? "location" : undefined}
     onClick={closeMenus}
     className="
       inline-flex h-10 items-center
@@ -354,7 +448,8 @@ export function Navbar() {
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#6b162c]/35 px-3 py-3 text-sm font-semibold text-[#6b162c]"
             />
             <a
-              href="#contact"
+              href="/contact"
+              aria-current={activeId === "contact" ? "location" : undefined}
               onClick={closeMenus}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#6b162c] px-3 py-3 text-sm font-semibold text-white"
             >

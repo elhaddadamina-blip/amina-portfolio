@@ -9,8 +9,12 @@
 html {
   --navbar-height: 72px;
   --anchor-offset: calc(var(--navbar-height) + 8px);
-  scroll-behavior: smooth;
   background-color: #FAF8F5;
+}
+
+/* Position deep links before enabling smooth in-page navigation. */
+html[data-scroll-ready] {
+  scroll-behavior: smooth;
 }
 
 main section[id] {

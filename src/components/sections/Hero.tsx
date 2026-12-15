@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/i18n/Language";
+
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -71,6 +73,7 @@ const blurIn = (delay = 0) => ({
 ───────────────────────────────────────────── */
 
 export function Hero() {
+  const { t } = useLanguage();
   return (
     <section
       id="hero"
@@ -262,7 +265,7 @@ export function Hero() {
                   color: P.burgundy,
                 }}
               >
-                Available for opportunities
+                {t("Open to internship opportunities")}
               </span>
             </div>
           </motion.div>
@@ -284,7 +287,7 @@ export function Hero() {
               color: P.dark,
             }}
           >
-            Hi, I&apos;m Amina
+            {t("Hello, I'm Amina")}
           </motion.h1>
 
           {/* Title */}
@@ -292,8 +295,8 @@ export function Hero() {
           <motion.h2
             {...wipeLeft(0.45)}
             className="
-              whitespace-nowrap
-              text-[clamp(1.8rem,5.5vw,4.5rem)]
+              text-balance
+              text-[clamp(1.45rem,4.6vw,4rem)]
               font-serif
               italic
               font-normal
@@ -311,7 +314,7 @@ export function Hero() {
               `,
             }}
           >
-           Data, AI &amp; Software Engineer
+           {t("Data, AI and Software Engineer")}
           </motion.h2>
         </div>
 
@@ -433,7 +436,7 @@ export function Hero() {
             "
           >
             <span className="text-sm font-semibold">
-              Get in Touch
+              {t("Get in Touch")}
             </span>
 
             <ArrowRight

@@ -1,9 +1,11 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/i18n/Language";
+
+import { memo, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useReducedMotion } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 
 import { skillCategories } from "@/data";
 import { TechTile } from "@/components/ui/TechIcon";
@@ -23,7 +25,8 @@ const ANIMATION_DURATION = 700;
 // TECHNOLOGY CARD
 // ─────────────────────────────────────────────
 
-function TechCard({ item }: { item: SkillItem }) {
+const TechCard = memo(function TechCard({ item }: { item: SkillItem }) {
+  const { t } = useLanguage();
   return (
     <div
       data-tech-card
@@ -47,12 +50,12 @@ function TechCard({ item }: { item: SkillItem }) {
       {/* Certification badge */}
       {item.certified && (
         <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#6b162c] px-2.5 py-0.5 text-[9px] font-semibold text-white shadow-sm">
-          Certified
+          {t("Certified")}
         </span>
       )}
     </div>
   );
-}
+});
 
 // ─────────────────────────────────────────────
 // INFINITE CARD CAROUSEL
@@ -69,7 +72,9 @@ function TechCarousel({
   items: SkillItem[];
   interval?: number;
 }) {
+  const { t } = useLanguage();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const visible = useInView(viewportRef);
 
   const reducedMotion = useReducedMotion();
 
@@ -132,6 +137,7 @@ function TechCarousel({
 
   useEffect(() => {
     if (
+      !visible ||
       paused ||
       reducedMotion ||
       count < 2 ||
@@ -149,6 +155,7 @@ function TechCarousel({
       window.clearInterval(timer);
     };
   }, [
+    visible,
     paused,
     reducedMotion,
     count,
@@ -238,7 +245,7 @@ function TechCarousel({
     type="button"
     onClick={previous}
     disabled={count < 2}
-    aria-label={`Previous ${title} technology`}
+    aria-label={`${t("Previous technology")} - ${title}`}
     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#6b162c]/20 bg-white text-[#6b162c] shadow-sm transition-all duration-200 hover:scale-105 hover:border-[#6b162c] hover:bg-[#6b162c] hover:text-white disabled:opacity-40 md:h-11 md:w-11"
   >
     <ChevronLeft size={19} />
@@ -271,7 +278,7 @@ function TechCarousel({
     >
       {extendedItems.map((item, index) => (
         <TechCard
-          key={`${title}-${item.n}-${index}`}
+          key={`${item.n}-${index}`}
           item={item}
         />
       ))}
@@ -283,7 +290,7 @@ function TechCarousel({
     type="button"
     onClick={next}
     disabled={count < 2}
-    aria-label={`Next ${title} technology`}
+    aria-label={`${t("Next technology")} - ${title}`}
     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#6b162c]/20 bg-white text-[#6b162c] shadow-sm transition-all duration-200 hover:scale-105 hover:border-[#6b162c] hover:bg-[#6b162c] hover:text-white disabled:opacity-40 md:h-11 md:w-11"
   >
     <ChevronRight size={19} />
@@ -301,6 +308,7 @@ function TechCarousel({
 // ─────────────────────────────────────────────
 
 export function Skills() {
+  const { t } = useLanguage();
   const categories = skillCategories as SkillCategory[];
 
   const getItems = (name: string) =>
@@ -333,7 +341,7 @@ export function Skills() {
   return (
     <section
   id="skills"
-className="relative scroll-mt-24 overflow-hidden bg-[#FAF8F5] pt-10 pb-8 md:pt-16 md:pb-10">
+className="relative overflow-hidden bg-[#FAF8F5] pt-10 pb-8 md:pt-16 md:pb-10">
       {/* Ambient background glow */}
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[440px] w-[700px] -translate-x-1/2 rounded-full bg-[#6b162c] opacity-[0.07] blur-[120px]" />
 
@@ -349,7 +357,7 @@ className="relative scroll-mt-24 overflow-hidden bg-[#FAF8F5] pt-10 pb-8 md:pt-1
             <div className="h-4 w-1 rounded-full bg-[#6b162c]" />
 
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6b162c]">
-              Technical Skills
+              {t("Technical Skills")}
             </span>
           </AnimatedSection>
 
@@ -357,18 +365,18 @@ className="relative scroll-mt-24 overflow-hidden bg-[#FAF8F5] pt-10 pb-8 md:pt-1
 {/* Mobile: visible immediately, no scroll animation */}
 <div className="lg:hidden">
   <h2 className="text-[clamp(1.85rem,7vw,2.75rem)] font-semibold leading-[1.15] tracking-tight text-neutral-900">
-    Technologies behind my work
+    {t("The tools I use")}
   </h2>
 
   <p className="mt-3 font-serif text-[clamp(1.65rem,6vw,2.5rem)] italic leading-tight text-[#6b162c]">
-    from data to software.
+    {t("from data to software")}
   </p>
 </div>
 
 {/* Desktop: preserve the existing animation */}
 <div className="hidden lg:block">
   <AnimatedText
-    text="Technologies behind my work"
+    text={t("The tools I use")}
     el="h2"
     effect="wipe"
     delay={0.15}
@@ -376,7 +384,7 @@ className="relative scroll-mt-24 overflow-hidden bg-[#FAF8F5] pt-10 pb-8 md:pt-1
   />
 
   <AnimatedText
-    text="from data to software."
+    text={t("from data to software")}
     el="span"
     effect="fade"
     delay={0.3}
@@ -385,8 +393,7 @@ className="relative scroll-mt-24 overflow-hidden bg-[#FAF8F5] pt-10 pb-8 md:pt-1
 </div>
 
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-neutral-500">
-            Technologies I use to build data pipelines,
-            AI systems, and modern software applications.
+            {t("I use these technologies to build data pipelines, AI systems and modern applications.")}
           </p>
         </div>
 
@@ -396,24 +403,24 @@ className="relative scroll-mt-24 overflow-hidden bg-[#FAF8F5] pt-10 pb-8 md:pt-1
 
           {/* Data Engineering & AI */}
           <TechCarousel
-            title="Data Engineering & AI"
-            description="Data Pipelines · Analytics · Machine Learning"
+            title={t("Data Engineering & AI")}
+            description={t("Data Pipelines · Analytics · Machine Learning")}
             items={dataItems}
             interval={2600}
           />
 
           {/* Backend & Cloud */}
           <TechCarousel
-            title="Backend & Cloud"
-            description="APIs · Databases · Infrastructure"
+            title={t("Backend & Cloud")}
+            description={t("APIs · Databases · Infrastructure")}
             items={softwareItems}
             interval={3000}
           />
 
           {/* Frontend & Design */}
           <TechCarousel
-            title="Frontend & Design"
-            description="UI · Design Systems · Interaction"
+            title={t("Frontend & Design")}
+            description={t("UI · Design Systems · Interaction")}
             items={frontend}
             interval={2800}
           />

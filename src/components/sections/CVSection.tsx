@@ -1,6 +1,9 @@
 
 "use client";
 
+import { useLanguage } from "@/i18n/Language";
+import { ResumeLink } from "@/components/ui/ResumeLink";
+
 import {
   Award,
   Code2,
@@ -17,10 +20,6 @@ import { cvHighlights } from "@/data";
 import { AnimatedText } from "@/components/ui/AnimatedText";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 
-// PDF configuration
-const CV_URL = "/CV%20AMINA%20EL%20HADDAD.pdf";
-const DOWNLOAD_NAME = "CV AMINA EL HADDAD.pdf";
-
 const iconMap: Record<string, LucideIcon> = {
   GraduationCap,
   Code2,
@@ -29,6 +28,7 @@ const iconMap: Record<string, LucideIcon> = {
 };
 
 export function CVSection() {
+  const { t } = useLanguage();
   return (
     <section
       id="cv"
@@ -55,12 +55,12 @@ export function CVSection() {
           <div>
             <AnimatedSection delay={0.05}>
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-white/65">
-                Curriculum Vitae
+                {t("Resume")}
               </p>
             </AnimatedSection>
 
             <AnimatedText
-              text="A closer look at my journey."
+              text={t("A closer look at my journey.")}
               el="h2"
               effect="wipe"
               delay={0.12}
@@ -73,21 +73,16 @@ export function CVSection() {
 
             <AnimatedSection delay={0.22}>
               <p className="mt-5 max-w-lg text-[15px] leading-[1.8] text-white/75">
-                Explore my education, technical skills,
-                professional experience and selected projects.
-                View my Data Engineering résumé online or
-                download the PDF for later.
+                {t("Explore my education, technical skills, professional experience and selected projects. View my data engineering resume online or download the PDF.")}
               </p>
 
               {/* CV BUTTONS */}
               <div className="mt-8 flex flex-wrap gap-3">
 
                 {/* VIEW CV */}
-                <a
-                  href={CV_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="View CV in a new tab"
+                <ResumeLink
+                  action="view"
+                  icon={<ExternalLink size={16} />}
                   className="
                     inline-flex items-center gap-2
                     rounded-lg bg-[#FAF8F5]
@@ -97,16 +92,12 @@ export function CVSection() {
                     hover:-translate-y-0.5
                     hover:bg-white hover:shadow-lg
                   "
-                >
-                  <ExternalLink size={16} />
-                  View CV
-                </a>
+                />
 
                 {/* DOWNLOAD CV */}
-                <a
-                  href={CV_URL}
-                  download={DOWNLOAD_NAME}
-                  aria-label="Download CV as PDF"
+                <ResumeLink
+                  action="download"
+                  icon={<Download size={16} />}
                   className="
                     inline-flex items-center gap-2
                     rounded-lg border border-white/40
@@ -116,10 +107,7 @@ export function CVSection() {
                     hover:-translate-y-0.5
                     hover:border-white hover:bg-white/10
                   "
-                >
-                  <Download size={16} />
-                  Download PDF
-                </a>
+                />
 
               </div>
 
@@ -134,7 +122,7 @@ export function CVSection() {
                 "
               >
                 <Mail size={15} />
-                Prefer to get in touch?
+                {t("Prefer to get in touch?")}
               </a>
             </AnimatedSection>
           </div>
@@ -175,7 +163,7 @@ export function CVSection() {
                         text-white/60
                       "
                     >
-                      {item.label}
+                      {t(item.label)}
                     </p>
 
                     {/* VALUE */}
@@ -185,7 +173,7 @@ export function CVSection() {
                         leading-snug text-white
                       "
                     >
-                      {item.val}
+                      {t(item.val)}
                     </p>
 
                     {/* DESCRIPTION */}
@@ -195,7 +183,7 @@ export function CVSection() {
                         leading-relaxed text-white/65
                       "
                     >
-                      {item.sub}
+                      {t(item.sub)}
                     </p>
                   </div>
                 </AnimatedSection>

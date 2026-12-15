@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/i18n/Language";
+
 import {
   ArrowUpRight,
   Award,
@@ -52,7 +54,7 @@ const featured: Activity[] = [
     period: "2026",
     location: "Tangier, Morocco",
     description:
-      "Mentored first-year Computer Engineering students (GINF1) throughout their team project. Co-facilitated an Express.js workshop covering API routing, middleware and backend architecture.",
+      "I mentored first-year computer engineering students (GINF1) throughout their team project and co-led an Express.js workshop on API routing, middleware and back-end architecture.",
     skills: ["Mentorship", "Express.js", "Technical Training", "Teamwork"],
     icon: GraduationCap,
     evidence: [
@@ -72,7 +74,7 @@ const featured: Activity[] = [
     period: "May 2026",
     location: "Tangier, Morocco",
     description:
-      "Contributed to the organization of a cybersecurity event bringing students, industry professionals and CTF enthusiasts together for technical challenges and knowledge sharing.",
+      "I helped organise a cybersecurity event where students, industry professionals and CTF enthusiasts tackled technical challenges and shared their expertise.",
     skills: ["Event Organization", "Cybersecurity", "Collaboration"],
     icon: ShieldCheck,
     evidence: [
@@ -90,7 +92,7 @@ const community: Activity[] = [
     period: "Dec 2024",
     location: "Tangier, Morocco",
     description:
-      "Supported the organization of a three-day cybersecurity event featuring expert talks, a Capture The Flag competition and a roundtable discussion.",
+      "I helped organise a three-day cybersecurity event featuring expert talks, a Capture the Flag competition and a panel discussion.",
     skills: ["Event Coordination", "Cybersecurity", "Teamwork"],
     icon: ShieldCheck,
     evidence: [
@@ -108,7 +110,7 @@ const community: Activity[] = [
     period: "2025",
     location: "Tangier, Morocco",
     description:
-      "Participated in the club's activities team, supporting student initiatives and engagement around computer science and technology.",
+      "As part of the club’s activities team, I supported student initiatives and encouraged participation in computing and technology projects.",
     skills: ["Student Engagement", "Teamwork", "Communication"],
     icon: Users,
   },
@@ -119,22 +121,24 @@ const community: Activity[] = [
     period: "2021 – 2024",
     location: "Tangier, Morocco",
     description:
-      "Facilitated activities for children and managed social media communications to support community initiatives and local outreach.",
+      "I led activities for children and managed the association’s social media to promote local initiatives and reach more residents.",
     skills: ["Volunteering", "Children's Activities", "Social Media"],
     icon: HeartHandshake,
   },
 ];
 
 function DateLabel({ period }: { period: string }) {
+  const { t } = useLanguage();
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-semibold text-[#6b162c]">
       <CalendarDays size={12} />
-      {period}
+      {t(period)}
     </span>
   );
 }
 
 function SkillTags({ skills }: { skills: string[] }) {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-wrap gap-2">
       {skills.map((skill) => (
@@ -142,7 +146,7 @@ function SkillTags({ skills }: { skills: string[] }) {
           key={skill}
           className="rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-medium text-neutral-600"
         >
-          {skill}
+          {t(skill)}
         </span>
       ))}
     </div>
@@ -150,6 +154,7 @@ function SkillTags({ skills }: { skills: string[] }) {
 }
 
 function EvidenceLinks({ evidence }: { evidence?: Evidence[] }) {
+  const { t } = useLanguage();
   if (!evidence?.length) return null;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-neutral-100 pt-5">
@@ -162,7 +167,7 @@ function EvidenceLinks({ evidence }: { evidence?: Evidence[] }) {
           className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#6b162c] transition-colors hover:text-[#4b0718] hover:underline"
         >
           {link.type === "certificate" ? <Award size={14} /> : <ExternalLink size={13} />}
-          {link.label}
+          {t(link.label)}
           <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </a>
       ))}
@@ -171,6 +176,7 @@ function EvidenceLinks({ evidence }: { evidence?: Evidence[] }) {
 }
 
 function ActivityCard({ activity, prominent = false }: { activity: Activity; prominent?: boolean }) {
+  const { t } = useLanguage();
   const Icon = activity.icon;
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#6b162c]/20 hover:shadow-lg md:p-7">
@@ -181,19 +187,19 @@ function ActivityCard({ activity, prominent = false }: { activity: Activity; pro
         <DateLabel period={activity.period} />
       </div>
       <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6b162c]">
-        {activity.role}
+        {t(activity.role)}
       </p>
       <h3 className={`${prominent ? "text-xl" : "text-lg"} font-bold leading-snug tracking-tight text-neutral-900`}>
-        {activity.title}
+        {t(activity.title)}
       </h3>
       <p className="mt-2 text-[13px] font-medium text-neutral-600">
-        {activity.organization}
+        {t(activity.organization)}
       </p>
       <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-400">
-        <MapPin size={12} /> {activity.location}
+        <MapPin size={12} /> {t(activity.location)}
       </p>
       <p className="mb-5 mt-4 flex-1 text-[13.5px] leading-[1.75] text-neutral-600">
-        {activity.description}
+        {t(activity.description)}
       </p>
       <SkillTags skills={activity.skills} />
       {activity.evidence && (
@@ -206,21 +212,21 @@ function ActivityCard({ activity, prominent = false }: { activity: Activity; pro
 }
 
 export function Engagements() {
+  const { t } = useLanguage();
   return (
-    <section id="engagements" className="scroll-mt-24 bg-white py-20 md:py-24">
+    <section id="engagements" className="bg-white py-20 md:py-24">
       <div className="mx-auto max-w-7xl px-6 md:px-12">
         <AnimatedSection delay={0.05}>
           <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#6b162c]">
-            <HeartHandshake size={16} /> Beyond the classroom
+            <HeartHandshake size={16} /> {t("Beyond the classroom")}
           </p>
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
               <h2 className="text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl">
-                Leadership &amp; Community
+                {t("Leadership & Community")}
               </h2>
               <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
-                Sharing knowledge, mentoring future engineers, organizing tech events
-                and giving back to the community.
+                {t("I mentor future engineers, share what I know through workshops, help organise technology events and volunteer in my community.")}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 md:justify-end">
@@ -230,7 +236,7 @@ export function Engagements() {
                 { icon: HeartHandshake, label: "Volunteering" },
               ].map(({ icon: Icon, label }) => (
                 <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-[#6b162c]/15 bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-medium text-[#6b162c]">
-                  <Icon size={12} /> {label}
+                  <Icon size={12} /> {t(label)}
                 </span>
               ))}
             </div>
@@ -251,7 +257,7 @@ export function Engagements() {
           <div className="mb-5 mt-11 flex items-center gap-3">
             <span className="h-px flex-1 bg-neutral-200" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
-              Community involvement
+              {t("Community involvement")}
             </p>
             <span className="h-px flex-1 bg-neutral-200" />
           </div>
@@ -274,16 +280,15 @@ export function Engagements() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#6b162c]">
-                    Continuous Learning
+                    {t("Continuous Learning")}
                   </p>
-                  <span className="text-xs text-neutral-400">· April 2025</span>
+                  <span className="text-xs text-neutral-400">{t("· April 2025")}</span>
                 </div>
                 <h3 className="mt-1.5 text-lg font-bold text-neutral-900">
-                  IT DAYZ · 10th Edition
+                  {t("IT DAYZ · 10th Edition")}
                 </h3>
                 <p className="mt-1 text-[13px] leading-relaxed text-neutral-600">
-                  Attended the chatbot creation workshop and explored practical
-                  foundations of conversational AI.
+                  {t("I explored the fundamentals of conversational AI in a hands-on chatbot workshop.")}
                 </p>
               </div>
             </div>
@@ -293,7 +298,7 @@ export function Engagements() {
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#6b162c]/25 bg-white px-4 py-2.5 text-xs font-semibold text-[#6b162c] transition-colors hover:border-[#6b162c] hover:bg-[#6b162c] hover:text-white md:self-center"
             >
-              <Award size={15} /> View workshop certificate <ArrowUpRight size={14} />
+              <Award size={15} /> {t("View workshop certificate")} <ArrowUpRight size={14} />
             </a>
           </div>
         </AnimatedSection>

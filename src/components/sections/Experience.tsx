@@ -1,21 +1,33 @@
 
 "use client";
 
+import { useLanguage } from "@/i18n/Language";
+
 import { MapPin, BarChart2, Code2, Brain } from "lucide-react";
 import { experience } from "@/data";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
-import { ParticlesBackground } from "@/components/ui/ParticlesBackground";
+import dynamic from "next/dynamic";
+import { useRef } from "react";
+import { useInView } from "framer-motion";
+
+const ParticlesBackground = dynamic(
+  () => import("@/components/ui/ParticlesBackground").then(m => m.ParticlesBackground),
+  { ssr: false }
+);
 
 const iconMap = { BarChart2, Code2, Brain };
 
 export function Experience() {
+  const { t } = useLanguage();
+  const background = useRef<HTMLDivElement>(null);
+  const nearViewport = useInView(background, { margin: "500px 0px", once: true });
   return (
     <section
       id="experience"
-      className="relative overflow-hidden bg-[#FAF8F5] pt-8 pb-14 text-neutral-900 md:pt-10 md:pb-20 scroll-mt-20"
+      className="relative overflow-hidden bg-[#FAF8F5] pt-8 pb-14 text-neutral-900 md:pt-10 md:pb-20"
     >
-      <div className="pointer-events-none hidden md:block">
-        <ParticlesBackground />
+      <div ref={background} className="pointer-events-none absolute inset-0 hidden md:block">
+        {nearViewport && <ParticlesBackground />}
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 md:px-12">
@@ -23,15 +35,15 @@ export function Experience() {
         {/* SECTION HEADER */}
         <div className="mb-8 text-center md:mb-12">
           <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6b162c]">
-            Professional Journey
+            {t("Professional Journey")}
           </span>
 
           <h2 className="text-3xl font-bold tracking-tight text-neutral-950 md:text-4xl">
-            Experience
+            {t("Experience")}
           </h2>
 
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-neutral-500 sm:text-base md:text-lg">
-            Real-world experience in Data, AI & Software Development
+            {t("My internships have covered data analysis, AI and software development.")}
           </p>
 
           <div className="mx-auto mt-5 h-[2px] w-12 rounded-full bg-[#6b162c]" />
@@ -73,7 +85,7 @@ export function Experience() {
                       </span>
 
                       <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6b162c]">
-                        Experience {String(i + 1).padStart(2, "0")}
+                        {t("Experience")} {String(i + 1).padStart(2, "0")}
                       </span>
                     </div>
 
@@ -81,7 +93,7 @@ export function Experience() {
                     <div className="mb-4 flex flex-col gap-3 md:mb-6 md:flex-row md:items-start md:justify-between md:gap-4">
                       <div className="min-w-0">
                         <h3 className="text-base font-bold leading-snug tracking-tight text-neutral-900 sm:text-lg md:text-xl">
-                          {exp.title}
+                          {t(exp.title)}
                         </h3>
 
                         <p className="mt-1 text-sm font-medium text-[#6b162c] md:text-base">
@@ -91,12 +103,12 @@ export function Experience() {
 
                       <div className="flex shrink-0 flex-wrap items-center gap-2 md:flex-col md:items-end">
                         <span className="rounded-full bg-[#6b162c]/10 px-3 py-1.5 text-[11px] font-semibold text-[#6b162c] sm:text-xs">
-                          {exp.period}
+                          {t(exp.period)}
                         </span>
 
                         <span className="flex items-center gap-1 text-xs text-neutral-500">
                           <MapPin size={13} />
-                          {exp.loc}
+                          {t(exp.loc)}
                         </span>
                       </div>
                     </div>
@@ -113,7 +125,7 @@ export function Experience() {
                             aria-hidden="true"
                           />
                           <span className="min-w-0">
-                            {mission}
+                            {t(mission)}
                           </span>
                         </li>
                       ))}
@@ -126,7 +138,7 @@ export function Experience() {
                           key={tag}
                           className="rounded-lg border border-neutral-200/70 bg-neutral-50 px-2.5 py-1 text-[11px] font-medium text-neutral-600 md:text-xs"
                         >
-                          {tag}
+                          {t(tag)}
                         </span>
                       ))}
                     </div>

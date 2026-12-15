@@ -1,0 +1,14 @@
+openai.svg — Remix Icon, RiOpenaiLine via react-icons. Apache 2.0 (Apache-2.0.txt).
+https://github.com/Remix-Design/RemixIcon
+
+talend.svg and ollama.svg — Simple Icons via react-icons. CC0 1.0.
+https://simpleicons.org/
+
+These three icons were exported as standalone SVGs with the portfolio's display sizes and colours.
+
+dbt.svg and powerbi.svg — Iconify Logos
+https://api.iconify.design/logos/dbt-icon.svg
+https://api.iconify.design/logos/microsoft-power-bi.svg
+
+pentaho.svg — Worldvectorlogo
+https://cdn.worldvectorlogo.com/logos/pentaho-2.svg

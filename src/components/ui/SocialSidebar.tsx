@@ -1,34 +1,31 @@
 
 "use client";
 
+import { buildEmailLinks } from "@/lib/email";
+
 import { useEffect, useState } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 
-const EMAIL = "elhaddadamina410@gmail.com";
-
-// Open Gmail directly with recipient pre-filled
-const GMAIL_URL =
-  `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}`;
-
-const socials = [
-  {
-    Icon: Github,
-    href: "https://github.com/aminael24",
-    label: "GitHub",
-  },
-  {
-    Icon: Linkedin,
-    href: "https://www.linkedin.com/in/amina-el-haddad-476210341/",
-    label: "LinkedIn",
-  },
-  {
-    Icon: Mail,
-    href: GMAIL_URL,
-    label: "Gmail",
-  },
-];
-
 export function SocialSidebar() {
+  const { gmailUrl } = buildEmailLinks();
+  const socials = [
+    {
+      Icon: Github,
+      href: "https://github.com/aminael24",
+      label: "GitHub",
+    },
+    {
+      Icon: Linkedin,
+      href: "https://www.linkedin.com/in/amina-el-haddad-476210341/",
+      label: "LinkedIn",
+    },
+    {
+      Icon: Mail,
+      href: gmailUrl,
+      label: "Gmail",
+    },
+  ];
+
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {

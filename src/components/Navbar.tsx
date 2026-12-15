@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { ResumeLink } from "@/components/ui/ResumeLink";
+
+import { useLanguage } from "@/i18n/Language";
+
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Award,
   BriefcaseBusiness,
@@ -62,7 +66,36 @@ function desktopLinkClass(isActive: boolean) {
   ].join(" ");
 }
 
+function LanguageSwitch() {
+  const { language, setLanguage, t } = useLanguage();
+  return (
+    <div role="group" aria-label={t("Language")}
+      className="flex h-10 shrink-0 items-center rounded-full border border-[#6b162c]/30 p-1 text-[11px] font-semibold text-[#6b162c]">
+      {(["fr", "en"] as const).map(code => (
+        <Fragment key={code}>
+          {code === "en" && <span aria-hidden="true" className="mx-0.5 opacity-40">|</span>}
+          <button
+            type="button"
+            lang={code}
+            aria-label={code === "fr" ? "Français" : "English"}
+            aria-pressed={language === code}
+            onClick={() => setLanguage(code)}
+            className={`h-full w-8 rounded-full uppercase transition-colors duration-200 sm:w-9 ${
+              language === code
+                ? "bg-[#6b162c] text-white"
+                : "bg-transparent hover:bg-[#6b162c]/10"
+            }`}
+          >
+            {code}
+          </button>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
 export function Navbar() {
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -135,7 +168,7 @@ export function Navbar() {
   return (
   
 <nav
-  aria-label="Main navigation"
+  aria-label={t("Main navigation")}
   className={`
     fixed left-0 right-0 top-0 z-[999]
     border-b
@@ -148,13 +181,13 @@ export function Navbar() {
   `}
 >
 
-      <div className="mx-auto max-w-7xl px-6 md:px-10">
-        <div className="flex h-[72px] items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 md:px-10">
+        <div className="flex h-[var(--navbar-height)] items-center justify-between gap-1 sm:gap-4">
           {/* BRAND */}
           <a
             href="#hero"
             onClick={closeMenus}
-            className="shrink-0 text-[15px] font-extrabold tracking-tight text-neutral-950 transition-colors hover:text-[#6b162c] sm:text-[17px]"
+            className="text-[13px] min-[360px]:text-[15px] font-extrabold tracking-tight text-neutral-950 transition-colors hover:text-[#6b162c] sm:text-[17px]"
           >
             {siteConfig.name}
           </a>
@@ -172,7 +205,7 @@ export function Navbar() {
                   aria-current={isActive ? "location" : undefined}
                   className={desktopLinkClass(isActive)}
                 >
-                  {label}
+                  {t(label)}
                 </a>
               );
             })}
@@ -187,7 +220,7 @@ export function Navbar() {
                 onClick={() => setMoreOpen((previous) => !previous)}
                 className={`${desktopLinkClass(isMoreActive || moreOpen)} gap-1`}
               >
-                More
+                {t("More")}
                 <ChevronDown
                   size={15}
                   className={`transition-transform duration-200 ${
@@ -215,7 +248,7 @@ export function Navbar() {
                         }`}
                       >
                         <Icon size={17} className="text-[#6b162c]" />
-                        {label}
+                        {t(label)}
                       </a>
                     );
                   })}
@@ -230,10 +263,9 @@ export function Navbar() {
 <div className="hidden shrink-0 items-center gap-3 xl:flex">
 
   {/* VIEW CV */}
-  <a
-    href="/CV%20AMINA%20EL%20HADDAD.pdf"
-    target="_blank"
-    rel="noopener noreferrer"
+  <ResumeLink
+    action="view"
+    icon={<FileText size={15} />}
     className="
       group inline-flex h-10 items-center justify-center
       gap-2 whitespace-nowrap
@@ -244,10 +276,7 @@ export function Navbar() {
       hover:bg-[#6b162c] hover:text-white
       hover:shadow-md
     "
-  >
-    <FileText size={15} />
-    View CV
-  </a>
+  />
 
   {/* CONTACT */}
   <a
@@ -265,18 +294,17 @@ export function Navbar() {
     "
   >
     <Mail size={15} />
-    Let&apos;s talk
+    {t("Let's talk")}
   </a>
 
+  <LanguageSwitch />
 </div>
 
-           
-       
-
+          <div className="ml-auto xl:hidden"><LanguageSwitch /></div>
           {/* MOBILE MENU BUTTON */}
           <button
             type="button"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={mobileOpen ? t("Close navigation menu") : t("Open navigation menu")}
             aria-expanded={mobileOpen}
             aria-controls="navbar-mobile-menu"
             onClick={() => {
@@ -294,7 +322,7 @@ export function Navbar() {
       {mobileOpen && (
         <div
           id="navbar-mobile-menu"
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-neutral-200 bg-[#FAF8F5] px-6 pb-6 pt-3 shadow-xl xl:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--navbar-height))] overflow-y-auto border-t border-neutral-200 bg-[#FAF8F5] px-6 pb-6 pt-3 shadow-xl xl:hidden"
         >
           {[...mainLinks, ...secondaryLinks].map(({ label, href, icon: Icon }) => {
             const isActive = activeId === href.slice(1);
@@ -311,7 +339,7 @@ export function Navbar() {
               >
                 <span className="flex items-center gap-3">
                   <Icon size={18} className={isActive ? "text-[#6b162c]" : "text-neutral-500"} />
-                  {label}
+                  {t(label)}
                 </span>
                 <ChevronRight size={16} className="text-neutral-400" />
               </a>
@@ -319,21 +347,18 @@ export function Navbar() {
           })}
 
           <div className="mt-4 grid grid-cols-2 gap-3 pt-2">
-            <a
-              href="/CV%20AMINA%20EL%20HADDAD.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
+            <ResumeLink
+              action="view"
+              icon={<FileText size={16} />}
               onClick={closeMenus}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#6b162c]/35 px-3 py-3 text-sm font-semibold text-[#6b162c]"
-            >
-              <FileText size={16} /> View CV
-            </a>
+            />
             <a
               href="#contact"
               onClick={closeMenus}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#6b162c] px-3 py-3 text-sm font-semibold text-white"
             >
-              <Mail size={16} /> Let&apos;s talk
+              <Mail size={16} /> {t("Let's talk")}
             </a>
           </div>
         </div>

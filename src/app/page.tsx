@@ -15,22 +15,24 @@ import { palette as P } from "@/lib/palette";
 import { Engagements } from "@/components/sections/Engagements";
 export default function Home() {
   return (
-<main id="main-content" className="bg-[#FAF8F5]">      {/* Global components */}
+    <>
       <ScrollObserver />
       <ProgressBar />
       <SocialSidebar />
       <Navbar />
 
-     <Hero />
-<About />
-<Projects />
-<Experience />
-<Skills />
-<Engagements />
-<Certifications />
-<Contact />
+      <main id="main-content" tabIndex={-1} className="bg-[#FAF8F5]">
+        <Hero />
+        <About />
+        <Projects />
+        <Experience />
+        <Skills />
+        <Engagements />
+        <Certifications />
+        <Contact />
+      </main>
       {/* Footer */}
       <Footer />
-    </main>
+    </>
   );
 }

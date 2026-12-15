@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useLanguage } from "@/i18n/Language";
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -23,6 +25,7 @@ import { AnimatedText } from "@/components/ui/AnimatedText";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 
 export function Projects() {
+  const { t } = useLanguage();
   const [active, setActive] = useState("All");
   const [playingVideo, setPlayingVideo] = useState<string | null>(
     null
@@ -126,7 +129,7 @@ export function Projects() {
             </AnimatedSection>
 
             <AnimatedText
-              text="What I've built"
+              text={t("My projects")}
               el="h2"
               effect="wipe"
               className="
@@ -137,7 +140,7 @@ export function Projects() {
             />
 
             <AnimatedText
-              text="from concept to production."
+              text={t("from concept to production.")}
               el="p"
               effect="fade"
               delay={0.2}
@@ -152,7 +155,7 @@ export function Projects() {
           {/* CATEGORY FILTER */}
           <div
             role="group"
-            aria-label="Filter projects by category"
+            aria-label={t("Filter projects by category")}
             className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-2 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:w-auto xl:shrink-0"
           >
             {projectCategories.map((category) => {
@@ -179,7 +182,7 @@ export function Projects() {
                     }
                   `}
                 >
-                  {category}
+                  {t(category)}
                 </button>
               );
             })}
@@ -257,7 +260,7 @@ export function Projects() {
                             object-contain
                           "
                         >
-                          Your browser does not support this video.
+                          {t("Your browser does not support this video.")}
                         </video>
                       </>
                     ) : (
@@ -265,7 +268,7 @@ export function Projects() {
                         {/* PROJECT IMAGE */}
                         <Image
                           src={p.img}
-                          alt={p.title}
+                          alt={t(p.title)}
                           fill
                           sizes="
                             (max-width: 768px) 100vw,
@@ -309,8 +312,8 @@ export function Projects() {
                           "
                         >
                           {Array.isArray(p.cat)
-                            ? p.cat.join(" · ")
-                            : p.cat}
+                            ? p.cat.map(t).join(" · ")
+                            : t(p.cat)}
                         </div>
 
                         {/* STAR RATING */}
@@ -354,7 +357,7 @@ export function Projects() {
                           transition-colors duration-300
                         "
                       >
-                        {p.title}
+                        {t(p.title)}
                       </h3>
 
                       {/* DESCRIPTION */}
@@ -365,7 +368,7 @@ export function Projects() {
                           line-clamp-3
                         "
                       >
-                        {p.desc}
+                        {t(p.desc)}
                       </p>
                     </div>
 
@@ -386,7 +389,7 @@ export function Projects() {
                               group-hover:bg-[#6b162c]/5
                             "
                           >
-                            {tag}
+                            {t(tag)}
                           </span>
                         ))}
                       </div>
@@ -404,7 +407,7 @@ export function Projects() {
                             }}
                             className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#6b162c] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#521122]"
                           >
-                            <ImageIcon size={17} /> View Gallery
+                            <ImageIcon size={17} /> {t("View Gallery")}
                           </button>
                         ) : (
                         <>
@@ -436,7 +439,7 @@ export function Projects() {
                             </a>
                           ) : hasGallery ? (
                             <button type="button" onClick={() => { setPlayingVideo(null); setGallery({ title: p.title, images: galleryImages }); setGalleryIndex(0); }} className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-[#6b162c] hover:bg-[#521122] transition-all duration-300">
-                              <ImageIcon size={14} /> View Gallery
+                              <ImageIcon size={14} /> {t("View Gallery")}
                             </button>
                           ) : (
                             <span
@@ -450,7 +453,7 @@ export function Projects() {
                               "
                             >
                               <GithubIcon size={14} />
-                              <span>Private</span>
+                              <span>{t("Private")}</span>
                             </span>
                           )}
 
@@ -469,7 +472,7 @@ export function Projects() {
                                 transition-all duration-300
                               "
                             >
-                              <span>Live Demo</span>
+                              <span>{t("Live Demo")}</span>
                               <ExternalLink size={14} />
                             </a>
                           ) : p.video ? (
@@ -493,8 +496,8 @@ export function Projects() {
 
                               <span>
                                 {isVideoPlaying
-                                  ? "Back to Image"
-                                  : "Video Demo"}
+                                  ? t("Back to Image")
+                                  : t("Video Demo")}
                               </span>
                             </button>
                           ) : null}
@@ -523,12 +526,12 @@ export function Projects() {
                             {isVideoPlaying ? (
                               <>
                                 <ImageIcon size={15} />
-                                <span>Back to Image</span>
+                                <span>{t("Back to Image")}</span>
                               </>
                             ) : (
                               <>
                                 <Play size={15} />
-                                <span>Watch Video Demo</span>
+                                <span>{t("Watch Video Demo")}</span>
                               </>
                             )}
                           </button>
@@ -573,7 +576,7 @@ export function Projects() {
               "
             />
 
-            <span>View all repositories on GitHub</span>
+            <span>{t("View all repositories on GitHub")}</span>
 
             <ArrowRight
               size={16}
@@ -594,7 +597,7 @@ export function Projects() {
         className="fixed inset-0 z-[99999] flex flex-col bg-[#101014] text-white cursor-auto"
         role="dialog"
         aria-modal="true"
-        aria-label={`${gallery.title} image gallery`}
+        aria-label={`${t("Image gallery")} - ${t(gallery.title)}`}
         onClick={() => setGallery(null)}
       >
         <header
@@ -602,10 +605,10 @@ export function Projects() {
           onClick={(event) => event.stopPropagation()}
         >
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold md:text-lg">{gallery.title}</h3>
+            <h3 className="truncate text-sm font-semibold md:text-lg">{t(gallery.title)}</h3>
             <p className="text-xs text-white/60">{galleryIndex + 1} / {gallery.images.length}</p>
           </div>
-          <button type="button" onClick={() => setGallery(null)} aria-label="Close gallery" className="rounded-full p-2 cursor-pointer transition hover:bg-white/15">
+          <button type="button" onClick={() => setGallery(null)} aria-label={t("Close gallery")} className="rounded-full p-2 cursor-pointer transition hover:bg-white/15">
             <X size={24} />
           </button>
         </header>
@@ -619,7 +622,7 @@ export function Projects() {
               <Image
                 key={gallery.images[galleryIndex]}
                 src={gallery.images[galleryIndex]}
-                alt={`${gallery.title} – screenshot ${galleryIndex + 1}`}
+                alt={`${t(gallery.title)} – ${t("screenshot")} ${galleryIndex + 1}`}
                 fill
                 sizes="100vw"
                 className="object-contain"
@@ -629,7 +632,7 @@ export function Projects() {
           <button
             type="button"
             onClick={() => setGalleryIndex((i) => (i - 1 + gallery.images.length) % gallery.images.length)}
-            aria-label="Previous image"
+            aria-label={t("Previous image")}
             className="absolute left-1 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 hover:bg-white/25 md:left-6 md:p-3"
           >
             <ChevronLeft size={24} />
@@ -637,7 +640,7 @@ export function Projects() {
           <button
             type="button"
             onClick={() => setGalleryIndex((i) => (i + 1) % gallery.images.length)}
-            aria-label="Next image"
+            aria-label={t("Next image")}
             className="absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 hover:bg-white/25 md:right-6 md:p-3"
           >
             <ChevronRight size={24} />
@@ -653,7 +656,7 @@ export function Projects() {
               key={`${src}-${i}`}
               type="button"
               onClick={() => setGalleryIndex(i)}
-              aria-label={`View screenshot ${i + 1}`}
+              aria-label={`${t("View screenshot")} ${i + 1}`}
               aria-current={i === galleryIndex ? "true" : undefined}
               className={`relative h-12 w-20 shrink-0 cursor-pointer overflow-hidden rounded-md border-2 transition md:h-16 md:w-24 ${
                 i === galleryIndex

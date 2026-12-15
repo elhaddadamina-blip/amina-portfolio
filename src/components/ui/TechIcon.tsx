@@ -70,39 +70,22 @@ import {
 import { FaJava, FaAws } from "react-icons/fa";
 
 // ======================================================
-// REAL BRAND LOGO URLS
+// Local SVGs retain the original artwork on white tiles.
+// OpenAI: Remix Icon (RiOpenaiLine). Talend and Ollama: Simple Icons.
+// dbt and Power BI: Iconify Logos. Pentaho: Worldvectorlogo.
 // ======================================================
 
-export const realBrandLogos: Record<string, string> = {
-  SiDbt:
-    "https://api.iconify.design/logos/dbt-icon.svg",
-
-  SiTalend:
-    "https://cdn.simpleicons.org/talend/FF6D70",
-
-  PentahoPDI:
-    "https://cdn.worldvectorlogo.com/logos/pentaho-2.svg",
-
-  SiOllama:
-    "https://cdn.simpleicons.org/ollama/111111",
-
-  SiOpenai:
-    "https://cdn.simpleicons.org/openai/111111",
-
-  SiMicrosoftpowerbi:
-    "https://api.iconify.design/logos/microsoft-power-bi.svg",
-
-  DAX:
-    "https://api.iconify.design/logos/microsoft-power-bi.svg",
-
-  SiDax:
-    "https://api.iconify.design/logos/microsoft-power-bi.svg",
-
-  PowerQuery:
-    "https://api.iconify.design/logos/microsoft-power-bi.svg",
-
-  SiPowerquery:
-    "https://api.iconify.design/logos/microsoft-power-bi.svg",
+const realBrandLogos: Record<string, string> = {
+  SiDbt: "/icons/dbt.svg",
+  SiTalend: "/icons/talend.svg",
+  PentahoPDI: "/icons/pentaho.svg",
+  SiOllama: "/icons/ollama.svg",
+  SiOpenai: "/icons/openai.svg",
+  SiMicrosoftpowerbi: "/icons/powerbi.svg",
+  DAX: "/icons/powerbi.svg",
+  SiDax: "/icons/powerbi.svg",
+  PowerQuery: "/icons/powerbi.svg",
+  SiPowerquery: "/icons/powerbi.svg",
 };
 
 // ======================================================
@@ -313,7 +296,7 @@ export const iconRegistry: Record<string, IconType> = {
 };
 
 // ======================================================
-// REMOTE BRAND IMAGE
+// LOCAL BRAND IMAGE
 // ======================================================
 
 function BrandImage({
@@ -371,7 +354,7 @@ export const TechIcon = React.memo(function TechIcon({
     return <AzureLogo size={size} />;
   }
 
-  // Real remote brand logos.
+  // Local brand logos.
   const image = realBrandLogos[icon];
 
   if (image) {

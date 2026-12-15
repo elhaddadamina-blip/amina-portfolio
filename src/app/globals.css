@@ -7,8 +7,23 @@
   --font-mono: var(--font-jetbrains), monospace;
 }
 html {
+  --navbar-height: 72px;
+  --anchor-offset: calc(var(--navbar-height) + 8px);
   scroll-behavior: smooth;
   background-color: #FAF8F5;
+}
+
+main section[id] {
+  scroll-margin-top: var(--anchor-offset);
+}
+
+.skip-link {
+  top: var(--anchor-offset);
+}
+
+.skip-link:not(:focus-visible) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 
 body {

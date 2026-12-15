@@ -1,9 +1,12 @@
 "use client";
 
+import { useLanguage } from "@/i18n/Language";
+
 import Link from "next/link";
 import { palette as P } from "@/lib/palette";
 
 export default function NotFound() {
+  const { t } = useLanguage();
   return (
     <div
       style={{
@@ -37,7 +40,7 @@ export default function NotFound() {
           marginBottom: "2rem",
         }}
       >
-        Page Not Found
+        {t("Page Not Found")}
       </h2>
       <p
         style={{
@@ -47,7 +50,7 @@ export default function NotFound() {
           marginBottom: "2.5rem",
         }}
       >
-        The page you are looking for doesn't exist or has been moved.
+        {t("The page you are looking for doesn't exist or has been moved.")}
       </p>
       <Link
         href="/"
@@ -71,7 +74,7 @@ export default function NotFound() {
           e.currentTarget.style.background = P.burgundy;
         }}
       >
-        Return Home
+        {t("Return Home")}
       </Link>
     </div>
   );

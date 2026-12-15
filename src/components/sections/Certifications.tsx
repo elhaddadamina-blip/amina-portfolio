@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useLanguage } from "@/i18n/Language";
+
 import {
   Award,
   ExternalLink,
@@ -65,7 +67,7 @@ const certificates = [
     issuer: "Coursera · Google Cloud",
     date: "March 2026",
     expires: null,
-    kind: "Course certificate — not ACE certification",
+    kind: "Course certificate only — no ACE certification",
     skills: ["Google Cloud", "Cloud Fundamentals"],
     featured: false,
     credentialUrl:
@@ -74,10 +76,11 @@ const certificates = [
 ];
 
 export function Certifications() {
+  const { t } = useLanguage();
   return (
   <section
   id="certifications"
-  className="scroll-mt-24 bg-[#FAF8F5] pt-20 pb-10 md:pt-28 md:pb-12"
+  className="bg-[#FAF8F5] pt-20 pb-10 md:pt-28 md:pb-12"
 >
       <div className="mx-auto max-w-7xl px-6 md:px-12">
         <AnimatedSection>
@@ -85,16 +88,15 @@ export function Certifications() {
             <div>
               <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#6b162c]">
                 <Award size={16} />
-                Credentials
+                {t("Credentials")}
               </p>
 
               <h2 className="text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl">
-                Certifications & learning
+                {t("Certifications & learning")}
               </h2>
 
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600">
-                Professional certifications and completed courses in AI,
-                cloud computing and data analytics.
+                {t("Professional certifications and completed courses in AI, cloud computing and data analytics.")}
               </p>
             </div>
 
@@ -104,7 +106,7 @@ export function Certifications() {
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#6b162c] hover:underline"
             >
-              View on LinkedIn
+              {t("View on LinkedIn")}
               <ExternalLink size={15} />
             </a>
           </div>
@@ -127,21 +129,21 @@ export function Certifications() {
                   </div>
 
                   <span className="rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-medium text-neutral-600">
-                    {certificate.kind}
+                    {t(certificate.kind)}
                   </span>
                 </div>
 
                 <h3 className="mb-2 text-[17px] font-bold leading-snug text-neutral-900">
-                  {certificate.title}
+                  {t(certificate.title)}
                 </h3>
 
                 <p className="text-sm text-neutral-600">
-                  {certificate.issuer} · {certificate.date}
+                  {t(certificate.issuer)} · {t(certificate.date)}
                 </p>
 
                 {certificate.expires && (
                   <p className="mt-1 text-xs text-neutral-400">
-                    Valid until {certificate.expires}
+                    {t("Valid until")} {t(certificate.expires)}
                   </p>
                 )}
 
@@ -151,7 +153,7 @@ export function Certifications() {
                       key={skill}
                       className="rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs text-neutral-600"
                     >
-                      {skill}
+                      {t(skill)}
                     </span>
                   ))}
                 </div>
@@ -160,10 +162,10 @@ export function Certifications() {
                   href={certificate.credentialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`View credential: ${certificate.title}`}
+                  aria-label={`${t("View credential")} - ${t(certificate.title)}`}
                   className="group mt-auto inline-flex items-center gap-2 self-start text-sm font-semibold text-[#6b162c] transition-colors duration-200 hover:text-[#4b0718]"
                 >
-                  View Credential
+                  {t("View Credential")}
                   <ExternalLink
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

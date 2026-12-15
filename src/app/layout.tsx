@@ -1,3 +1,5 @@
+import { LanguageProvider, SkipLink } from "@/i18n/Language";
+import { seo } from "@/i18n/seo";
 import type { Metadata, Viewport } from "next";
 import { Montserrat, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -25,46 +27,36 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://amina-elhaddad.com"),
   title: {
-    default: "Amina EL HADDAD — AI & Software Engineer",
+    default: seo.fr.title,
     template: "%s | Amina EL HADDAD",
   },
-  description:
-    "Portfolio of Amina EL HADDAD, a final-year AI & Software Engineering student at ENSA Tangier. Specializing in machine learning, full-stack development, and BigData systems.",
-  keywords: [
-    "AI",
-    "Software Engineer",
-    "Machine Learning",
-    "React",
-    "Next.js",
-    "Python",
-    "BigData",
-    "Portfolio",
-    "ENSA Tangier",
-  ],
+  description: seo.fr.description,
+  keywords: seo.fr.keywords,
   authors: [{ name: "Amina El Haddad" }],
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Amina El Haddad — AI & Software Engineer",
-    description: "Building intelligent systems at the intersection of AI, data engineering, and software architecture.",
+    title: seo.fr.title,
+    description: seo.fr.summary,
     type: "website",
     url: "/",
-    siteName: "Amina El Haddad Portfolio",
+    siteName: seo.fr.site,
+    locale: seo.fr.locale,
     images: [
       {
-        url: "/og-image.png",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Amina EL HADDAD — AI & Software Engineer Portfolio",
+        alt: seo.fr.title,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Amina El Haddad — AI & Software Engineer",
-    description: "Building intelligent systems at the intersection of AI, data engineering, and software architecture.",
-    images: ["/og-image.png"],
+    title: seo.fr.title,
+    description: seo.fr.summary,
+    images: [{ url: "/opengraph-image", alt: seo.fr.title }],
   },
   robots: {
     index: true,
@@ -79,20 +71,17 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="fr"
       className={`${montserrat.variable} ${jetbrainsMono.variable}`}
     >
       <body>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:bg-[#6b162c] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-semibold"
-        >
-          Skip to main content
-        </a>
-        <ReducedMotionWrapper>
-          <CustomCursor />
-          {children}
-        </ReducedMotionWrapper>
+        <LanguageProvider>
+          <SkipLink />
+          <ReducedMotionWrapper>
+            <CustomCursor />
+            {children}
+          </ReducedMotionWrapper>
+        </LanguageProvider>
       </body>
     </html>
   );

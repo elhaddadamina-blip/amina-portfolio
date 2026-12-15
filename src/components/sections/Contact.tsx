@@ -1,6 +1,9 @@
 
 "use client";
 
+import { buildEmailLinks } from "@/lib/email";
+import { useLanguage } from "@/i18n/Language";
+
 import { useState, type FormEvent, type MouseEvent } from "react";
 
 import {
@@ -27,92 +30,27 @@ const LINKEDIN =
 
 const GITHUB = "https://github.com/aminael24";
 
-const subjects = [
-  "Internship opportunity",
-  "Data Engineering",
-  "Artificial Intelligence / ML",
-  "Backend Development",
-  "Collaboration",
-  "Other",
-];
-
 type ContactForm = {
   name: string;
   email: string;
-  subject: string;
   message: string;
 };
 
 const inputClass =
   "w-full rounded-xl border border-neutral-200 bg-[#FAF8F5] px-4 py-3.5 text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:border-[#6b162c]/60 focus:bg-white focus:ring-2 focus:ring-[#6b162c]/10";
 
-// BUILD EMAIL LINKS
-function buildEmailLinks(
-  subject = "",
-  body = ""
-) {
-  // Default email app
-  const mailtoParams = new URLSearchParams();
-
-  if (subject) {
-    mailtoParams.set("subject", subject);
-  }
-
-  if (body) {
-    mailtoParams.set("body", body);
-  }
-
-  const mailtoQuery = mailtoParams.toString();
-
-  const mailtoUrl =
-    `mailto:${EMAIL}` +
-    (mailtoQuery ? `?${mailtoQuery}` : "");
-
-  // Gmail Web compose
-  const gmailParams = new URLSearchParams({
-    to: EMAIL,
-    su: subject,
-    body,
-    tf: "cm",
-  });
-
-  const gmailUrl =
-    "https://mail.google.com/mail/u/0/?" +
-    gmailParams.toString();
-
-  // Outlook Web compose
-  const outlookParams = new URLSearchParams({
-    to: EMAIL,
-    subject,
-    body,
-  });
-
-  const outlookUrl =
-    "https://outlook.live.com/mail/0/deeplink/compose?" +
-    outlookParams.toString();
-
-  return {
-    mailtoUrl,
-    gmailUrl,
-    outlookUrl,
-  };
-}
-
-// DIRECT LINKS ALWAYS HAVE AMINA AS RECIPIENT.
-// They do not depend on the form fields.
-const directLinks = buildEmailLinks();
-
 export function Contact() {
+  const { t } = useLanguage();
+  const directLinks = buildEmailLinks();
   const [form, setForm] = useState<ContactForm>({
     name: "",
     email: "",
-    subject: "Internship opportunity",
     message: "",
   });
 
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [fallbackUrl, setFallbackUrl] = useState("");
+  const [showFallback, setShowFallback] = useState(false);
 
   // UPDATE FORM
   function update(
@@ -125,32 +63,26 @@ export function Contact() {
     }));
 
     setFeedback("");
-    setFallbackUrl("");
+    setShowFallback(false);
   }
 
   // GENERATE MESSAGE FROM FORM
-  function emailContent() {
+  function draftLinks() {
     const name = form.name.trim();
     const senderEmail = form.email.trim();
     const message = form.message.trim();
 
-    const subject =
-      `[Portfolio] ${form.subject} - ${name}`;
-
     const body = [
-      "Hello Amina,",
+      t("Hello Amina,"),
       "",
       message,
       "",
-      "Best regards,",
+      t("Best regards,"),
       name,
-      `Email: ${senderEmail}`,
+      `${t("Email:")} ${senderEmail}`,
     ].join("\n");
 
-    return {
-      subject,
-      body,
-    };
+    return buildEmailLinks(body);
   }
 
   // MOBILE DETECTION
@@ -166,12 +98,10 @@ export function Contact() {
   ) {
     event.preventDefault();
 
-    const { subject, body } = emailContent();
-
-    const links = buildEmailLinks(subject, body);
+    const links = draftLinks();
 
     setFeedback("");
-    setFallbackUrl("");
+    setShowFallback(false);
 
     if (isMobileDevice()) {
       // On Android, this opens the configured email app.
@@ -197,7 +127,7 @@ export function Contact() {
         "Your browser blocked the new tab. Open Gmail using the link below."
       );
 
-      setFallbackUrl(links.gmailUrl);
+      setShowFallback(true);
     }
   }
 
@@ -226,7 +156,7 @@ export function Contact() {
     } catch {
       // Useful fallback for browsers blocking clipboard.
       window.prompt(
-        "Copy this email address:",
+        t("Copy this email address:"),
         EMAIL
       );
     }
@@ -235,7 +165,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="scroll-mt-24 bg-[#FAF8F5] py-12 md:py-20"
+      className="bg-[#FAF8F5] py-12 md:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-12">
 
@@ -243,17 +173,15 @@ export function Contact() {
         <AnimatedSection>
           <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#6b162c]">
             <Mail size={16} />
-            Get in touch
+            {t("Get in touch")}
           </p>
 
           <h2 className="text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl">
-            Let&apos;s connect.
+            {t("Let's connect.")}
           </h2>
 
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
-            Have an internship opportunity, a data or AI
-            project, or a collaboration in mind?
-            Feel free to reach out.
+            {t("Have an internship opportunity, a data or AI project, or a collaboration in mind? I would be happy to discuss it with you.")}
           </p>
         </AnimatedSection>
 
@@ -264,14 +192,11 @@ export function Contact() {
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
 
               <h3 className="text-xl font-bold text-neutral-900">
-                Contact information
+                {t("Contact information")}
               </h3>
 
               <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                I&apos;m currently studying in France
-                and looking for a six-month
-                end-of-studies internship starting
-                in April 2027.
+                {t("I am studying in France and looking for a six-month final-year internship starting in April 2027.")}
               </p>
 
               <div className="mt-7 space-y-5">
@@ -284,7 +209,7 @@ export function Contact() {
 
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                      Location
+                      {t("Location")}
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-neutral-900">
@@ -292,7 +217,7 @@ export function Contact() {
                     </p>
 
                     <p className="text-xs text-neutral-500">
-                      Open to opportunities across France
+                      {t("Open to opportunities throughout France")}
                     </p>
                   </div>
                 </div>
@@ -305,15 +230,15 @@ export function Contact() {
 
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                      Availability
+                      {t("Availability")}
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-neutral-900">
-                      April 2027 · 6 months
+                      {t("April 2027 · 6 months")}
                     </p>
 
                     <p className="text-xs text-neutral-500">
-                      End-of-studies internship
+                      {t("Final-year internship")}
                     </p>
                   </div>
                 </div>
@@ -326,11 +251,11 @@ export function Contact() {
 
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                      Email
+                      {t("Email")}
                     </p>
 
                     <a
-                      href={`mailto:${EMAIL}`}
+                      href={directLinks.mailtoUrl}
                       className="mt-1 block break-all text-sm font-semibold text-neutral-900 hover:text-[#6b162c]"
                     >
                       {EMAIL}
@@ -340,7 +265,7 @@ export function Contact() {
                       type="button"
                       onClick={copyEmail}
                       className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6b162c] hover:underline"
-                      aria-label="Copy email address"
+                      aria-label={t("Copy email address")}
                     >
                       {copied ? (
                         <Check size={14} />
@@ -349,8 +274,8 @@ export function Contact() {
                       )}
 
                       {copied
-                        ? "Copied!"
-                        : "Copy email"}
+                        ? t("Copied!")
+                        : t("Copy email")}
                     </button>
                   </div>
                 </div>
@@ -359,7 +284,7 @@ export function Contact() {
               {/* MAIN INTERESTS */}
               <div className="mt-7 border-t border-neutral-100 pt-6">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                  Main interests
+                  {t("Main interests")}
                 </p>
 
                 <div className="flex flex-wrap gap-2">
@@ -372,7 +297,7 @@ export function Contact() {
                       key={skill}
                       className="rounded-md border border-[#6b162c]/15 bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#6b162c]"
                     >
-                      {skill}
+                      {t(skill)}
                     </span>
                   ))}
                 </div>
@@ -420,12 +345,11 @@ export function Contact() {
               <div className="mb-7 flex items-start justify-between gap-4">
                 <div>
                   <h3 className="text-xl font-bold text-neutral-900">
-                    Send a message
+                    {t("Send a message")}
                   </h3>
 
                   <p className="mt-2 text-sm text-neutral-500">
-                    Complete the form to prepare
-                    your message in Gmail.
+                    {t("Complete the form to open a draft in Gmail.")}
                   </p>
                 </div>
 
@@ -447,7 +371,7 @@ export function Contact() {
                       htmlFor="contact-name"
                       className="mb-2 block text-xs font-semibold text-neutral-700"
                     >
-                      Your name{" "}
+                      {t("Your name")}{" "}
                       <span className="text-[#6b162c]">
                         *
                       </span>
@@ -459,7 +383,7 @@ export function Contact() {
                       autoComplete="name"
                       required
                       maxLength={120}
-                      placeholder="Your full name"
+                      placeholder={t("Your full name")}
                       value={form.name}
                       onChange={(event) =>
                         update("name", event.target.value)
@@ -473,7 +397,7 @@ export function Contact() {
                       htmlFor="contact-email"
                       className="mb-2 block text-xs font-semibold text-neutral-700"
                     >
-                      Your email{" "}
+                      {t("Your email")}{" "}
                       <span className="text-[#6b162c]">
                         *
                       </span>
@@ -482,45 +406,19 @@ export function Contact() {
                     <input
                       id="contact-email"
                       type="email"
-                      autoComplete="email"
+                      autoComplete="off"
+                      pattern="(?!\.)(?![^@]*\.\.)(?![^@]*\.@)[^@\s]+@[^@\s]+\.[^@\s]+"
                       required
                       maxLength={254}
-                      placeholder="name@company.com"
+                      placeholder={t("your@email.com")}
                       value={form.email}
-                      onChange={(event) =>
-                        update("email", event.target.value)
-                      }
+                      onChange={(event) => {
+                        const address = event.currentTarget.value;
+                        if (!/[<>]/.test(address)) update("email", address);
+                      }}
                       className={inputClass}
                     />
                   </div>
-                </div>
-
-                {/* SUBJECT */}
-                <div>
-                  <label
-                    htmlFor="contact-subject"
-                    className="mb-2 block text-xs font-semibold text-neutral-700"
-                  >
-                    Subject
-                  </label>
-
-                  <select
-                    id="contact-subject"
-                    value={form.subject}
-                    onChange={(event) =>
-                      update("subject", event.target.value)
-                    }
-                    className={inputClass}
-                  >
-                    {subjects.map((item) => (
-                      <option
-                        key={item}
-                        value={item}
-                      >
-                        {item}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 {/* MESSAGE */}
@@ -529,7 +427,7 @@ export function Contact() {
                     htmlFor="contact-message"
                     className="mb-2 block text-xs font-semibold text-neutral-700"
                   >
-                    Your message{" "}
+                    {t("Your message")}{" "}
                     <span className="text-[#6b162c]">
                       *
                     </span>
@@ -541,7 +439,7 @@ export function Contact() {
                     minLength={10}
                     maxLength={2000}
                     required
-                    placeholder="Tell me about the opportunity or project..."
+                    placeholder={t("Tell me about the opportunity or project...")}
                     value={form.message}
                     onChange={(event) =>
                       update("message", event.target.value)
@@ -559,7 +457,7 @@ export function Contact() {
                   type="submit"
                   className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6b162c] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#521122] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b162c]"
                 >
-                  Continue in Gmail
+                  {t("Continue in Gmail")}
 
                   <ArrowRight
                     size={16}
@@ -574,16 +472,16 @@ export function Contact() {
                     aria-live="polite"
                     className="rounded-lg bg-[#FAF8F5] px-4 py-3 text-sm text-[#6b162c]"
                   >
-                    <p>{feedback}</p>
+                    <p>{t(feedback)}</p>
 
-                    {fallbackUrl && (
+                    {showFallback && (
                       <a
-                        href={fallbackUrl}
+                        href={draftLinks().gmailUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-2 inline-flex items-center gap-1 font-semibold underline"
                       >
-                        Open Gmail
+                        {t("Open Gmail")}
                         <ExternalLink size={13} />
                       </a>
                     )}
@@ -594,8 +492,7 @@ export function Contact() {
                 <div className="space-y-4 border-t border-neutral-100 pt-5">
 
                   <p className="text-center text-xs font-medium text-neutral-500">
-                    Prefer to contact me directly?
-                    No form required.
+                    {t("Prefer to contact me directly? No form required.")}
                   </p>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -608,7 +505,7 @@ export function Contact() {
                       rel="noopener noreferrer"
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-700 transition-all hover:border-[#6b162c]/40 hover:bg-[#FAF8F5] hover:text-[#6b162c]"
                     >
-                      Write with Gmail
+                      {t("Write with Gmail")}
                       <Mail size={16} />
                     </a>
 
@@ -619,7 +516,7 @@ export function Contact() {
                       rel="noopener noreferrer"
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-700 transition-all hover:border-[#6b162c]/40 hover:bg-[#FAF8F5] hover:text-[#6b162c]"
                     >
-                      Write with Outlook
+                      {t("Write with Outlook")}
                       <ExternalLink size={15} />
                     </a>
                   </div>
@@ -637,14 +534,12 @@ export function Contact() {
                     )}
 
                     {copied
-                      ? "Email copied!"
-                      : `Copy ${EMAIL}`}
+                      ? t("Email copied!")
+                      : `${t("Copy")} ${EMAIL}`}
                   </button>
 
                   <p className="text-center text-xs leading-relaxed text-neutral-400">
-                    The recipient is pre-filled when supported.
-                    Sign in to Gmail or Outlook if requested.
-                    Review your message before clicking Send.
+                    {t("Your email service will fill in my address if supported. Sign in to Gmail or Outlook if prompted, then review your message before selecting Send.")}
                   </p>
                 </div>
 
